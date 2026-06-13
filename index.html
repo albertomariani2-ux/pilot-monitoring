@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Primo Ufficiale · A320neo FBW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Oxanium:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#05080a;--panel:#0b1116;--line:#16242c;
+    --grn:#37e36b;--grn-dim:#1c6b39;--amb:#ffb02e;--cyn:#36d6ff;
+    --wht:#d7e0e3;--dim:#5a6f78;--red:#ff4d4d;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{
+    background:radial-gradient(120% 80% at 50% -10%, #0d1a20 0%, var(--bg) 60%);
+    color:var(--wht);font-family:'Share Tech Mono',monospace;
+    display:flex;flex-direction:column;min-height:100vh;letter-spacing:.5px;
+  }
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);
+    mix-blend-mode:multiply;opacity:.5;}
+  header{padding:13px 16px 11px;border-bottom:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;
+    background:linear-gradient(180deg,#0c161c,#070b0e);}
+  header .ttl{font-family:'Oxanium',sans-serif;font-weight:700;font-size:15px;color:var(--amb);letter-spacing:1.5px}
+  header .sub{font-size:11px;color:var(--dim)}
+  header .fo{font-size:11px;color:var(--grn);border:1px solid var(--grn-dim);border-radius:4px;padding:3px 7px}
+  .tabs{display:flex;border-bottom:1px solid var(--line)}
+  .tab{flex:1;text-align:center;padding:13px 0;font-family:'Oxanium',sans-serif;font-weight:700;
+    font-size:13px;letter-spacing:1.5px;color:var(--dim);background:#070b0e;border:none;cursor:pointer;border-bottom:2px solid transparent}
+  .tab.active{color:var(--amb);border-bottom-color:var(--amb);background:var(--panel)}
+  main{flex:1;overflow-y:auto;padding:14px 12px 92px}
+  .view{display:none}.view.active{display:block}
+  .mcdu-title{text-align:center;color:var(--amb);font-size:13px;letter-spacing:3px;margin:2px 0 14px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}
+  .cell{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+  .cell label{display:block;font-size:10px;color:var(--wht);letter-spacing:1px;opacity:.75;margin-bottom:3px}
+  .cell input{width:100%;background:transparent;border:none;outline:none;color:var(--cyn);
+    font-family:'Share Tech Mono',monospace;font-size:18px;letter-spacing:1px;text-transform:uppercase}
+  .cell input::placeholder{color:#284049}
+  .hint{margin-top:14px;font-size:11px;color:var(--dim);text-align:center;line-height:1.6}
+  .actions{display:flex;gap:10px;margin-top:16px}
+  .btn{flex:1;padding:13px;border-radius:8px;cursor:pointer;font-family:'Oxanium',sans-serif;
+    font-weight:700;font-size:13px;letter-spacing:1.5px;background:transparent;border:1px solid var(--cyn);color:var(--cyn)}
+  .btn.alt{border-color:var(--grn-dim);color:var(--grn)}
+  .btn.warn{border-color:var(--red);color:var(--red)}
+  .btn:active{transform:scale(.98)}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;padding:9px 13px;border:1px solid var(--line);border-radius:20px;background:var(--panel);
+    color:var(--dim);font-size:12px;white-space:nowrap;cursor:pointer;font-family:'Oxanium',sans-serif;font-weight:500;letter-spacing:.5px}
+  .chip.active{color:#05080a;background:var(--amb);border-color:var(--amb);font-weight:700}
+  .chip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;vertical-align:middle;background:var(--grn-dim)}
+  .chip.complete .dot{background:var(--grn);box-shadow:0 0 6px var(--grn)}
+  .cl-head{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 10px}
+  .cl-head h2{font-family:'Oxanium',sans-serif;font-size:16px;color:var(--amb);margin:0;letter-spacing:1px}
+  .cl-head .prog{font-size:12px;color:var(--dim)}
+  .editbar{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px;padding:10px;border:1px dashed var(--line);border-radius:8px;background:#070d11}
+  .editbar .mini{flex:1 1 auto;min-width:64px;padding:9px 6px;border:1px solid var(--line);border-radius:6px;
+    background:var(--panel);color:var(--cyn);font-family:'Oxanium',sans-serif;font-size:11px;letter-spacing:.5px;cursor:pointer}
+  .editbar .mini.amb{color:var(--amb)}
+  .editbar .mini.red{color:var(--red);border-color:#3a1414}
+  .item{display:flex;align-items:center;gap:11px;padding:13px 12px;margin-bottom:8px;background:var(--panel);
+    border:1px solid var(--line);border-left:3px solid var(--grn-dim);border-radius:7px;cursor:pointer;transition:.12s}
+  .item:active{transform:scale(.99)}
+  .item.done{border-left-color:var(--grn);background:#0b1712}
+  .box{flex:0 0 22px;height:22px;border:1.5px solid var(--dim);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent}
+  .item.done .box{border-color:var(--grn);color:var(--grn)}
+  .txt{flex:1;min-width:0}
+  .chal{font-size:14px;color:var(--wht);letter-spacing:.5px}
+  .resp{font-size:13px;color:var(--dim);margin-top:2px}
+  .item.done .resp{color:var(--grn)}
+  .note{font-size:11px;color:var(--amb);opacity:.85;margin-top:3px}
+  .item.warn{border-left-color:var(--amb)}.item.warn .chal{color:var(--amb)}
+  .rowctrl{display:flex;gap:5px;flex:0 0 auto}
+  .rowctrl button{width:30px;height:30px;border:1px solid var(--line);background:#0a1216;color:var(--cyn);border-radius:6px;font-size:13px;cursor:pointer;padding:0}
+  .rowctrl button.red{color:var(--red)}
+  .divider{display:flex;align-items:center;gap:8px;margin:10px 0 8px;color:var(--amb);font-size:11px;letter-spacing:2px}
+  .divider span{opacity:.9}
+  .divider::before,.divider::after{content:"";flex:1;border-top:1px dashed var(--line)}
+  .divider.edit{justify-content:space-between}
+  .done-banner{text-align:center;padding:14px;margin-top:4px;border:1px solid var(--grn-dim);border-radius:8px;
+    color:var(--grn);background:#0a160f;font-family:'Oxanium',sans-serif;font-weight:700;letter-spacing:2px;display:none}
+  .done-banner.show{display:block;animation:pop .3s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .reset{margin-top:14px;width:100%;padding:11px;background:transparent;border:1px solid var(--line);border-radius:7px;
+    color:var(--dim);font-family:'Oxanium',sans-serif;font-size:12px;letter-spacing:1.5px;cursor:pointer}
+  .toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%) translateY(20px);background:#0a160f;
+    border:1px solid var(--grn-dim);color:var(--grn);padding:9px 16px;border-radius:20px;font-size:12px;letter-spacing:1px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:60}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .edittoggle{padding:6px 11px;border-radius:5px;border:1px solid var(--cyn);background:transparent;color:var(--cyn);
+    font-family:'Oxanium',sans-serif;font-size:11px;letter-spacing:1px;cursor:pointer}
+  .edittoggle.on{background:var(--cyn);color:#05080a;font-weight:700}
+  /* pulsanti sim disabilitati: bordo e testo color ambra attenuata, cursore normale */
+  .edittoggle.sim-disabled{border-color:#4a3a18;color:#7a6030;cursor:default;opacity:.7}
+  .ck-controls{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-bottom:8px}
+  .ck-controls .edittoggle{flex:0 0 auto}
+  .rd-ctrl{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:-2px 0 10px;font-size:11px;color:var(--dim);letter-spacing:1px}
+  .rd-ctrl b{color:var(--cyn);font-family:'Share Tech Mono',monospace;min-width:38px;text-align:center}
+  .rd-ctrl button{width:30px;height:30px;border:1px solid var(--line);background:var(--panel);color:var(--cyn);border-radius:6px;font-size:16px;cursor:pointer;padding:0}
+  /* banner "solo locale" */
+  .local-banner{
+    margin:0 0 10px;padding:10px 12px;border:1px solid #4a3a18;border-radius:7px;
+    background:#100d04;color:#9a7830;font-size:11px;letter-spacing:.5px;line-height:1.6;
+    display:none;
+  }
+  .local-banner b{color:var(--amb);letter-spacing:1px}
+  footer{position:fixed;bottom:0;left:0;right:0;padding:9px;text-align:center;font-size:10px;color:var(--red);
+    letter-spacing:2px;background:#070b0e;border-top:1px solid var(--line);z-index:40}
+</style>
+</head>
+<body>
+  <header>
+    <div><div class="ttl">PRIMO UFFICIALE</div><div class="sub">A320neo · FBW A32NX</div></div>
+    <div class="fo">F/O CLAUDE</div>
+  </header>
+  <div class="tabs">
+    <button class="tab active" data-view="data">MCDU DATA</button>
+    <button class="tab" data-view="ck">CHECKLIST</button>
+  </div>
+  <main>
+    <section class="view active" id="view-data">
+      <div class="mcdu-title">INIT / PERF</div>
+      <div class="grid">
+        <div class="cell"><label>FROM</label><input id="d_from" placeholder="ICAO" maxlength="4"></div>
+        <div class="cell"><label>TO</label><input id="d_to" placeholder="ICAO" maxlength="4"></div>
+        <div class="cell"><label>FLT NBR</label><input id="d_fnbr" placeholder="------"></div>
+        <div class="cell"><label>COST INDEX</label><input id="d_ci" placeholder="---" maxlength="3"></div>
+        <div class="cell"><label>CRZ FL / TEMP</label><input id="d_crz" placeholder="FL---"></div>
+        <div class="cell"><label>ZFW / ZFWCG</label><input id="d_zfw" placeholder="--.- / --.-"></div>
+        <div class="cell"><label>BLOCK FUEL</label><input id="d_fuel" placeholder="---- KG"></div>
+        <div class="cell"><label>TRANS ALT</label><input id="d_ta" placeholder="-----"></div>
+        <div class="cell"><label>QNH</label><input id="d_qnh" placeholder="----"></div>
+        <div class="cell"><label>FLAPS / THS</label><input id="d_flap" placeholder="CONF -"></div>
+        <div class="cell"><label>FLEX TO TEMP</label><input id="d_flex" placeholder="--"></div>
+        <div class="cell"><label>RWY</label><input id="d_rwy" placeholder="--"></div>
+        <div class="cell"><label>V1</label><input id="d_v1" placeholder="---"></div>
+        <div class="cell"><label>VR</label><input id="d_vr" placeholder="---"></div>
+        <div class="cell"><label>V2</label><input id="d_v2" placeholder="---"></div>
+        <div class="cell"><label>TO SHIFT / RWY COND</label><input id="d_misc" placeholder="---"></div>
+      </div>
+      <p class="hint">Promemoria di cockpit (challenge &amp; response). Salvataggio automatico sul dispositivo.<br>EXPORT salva l'intero assetto (dati + checklist + ordine fasi).</p>
+      <div class="actions">
+        <button class="btn" id="btn-export">EXPORT</button>
+        <button class="btn alt" id="btn-import">IMPORT</button>
+      </div>
+      <div class="actions">
+        <button class="btn warn" id="btn-resetall">RESET DEFAULT</button>
+      </div>
+      <input type="file" id="file-in" accept=".json,application/json" style="display:none">
+    </section>
+    <section class="view" id="view-ck">
+      <div class="ck-controls">
+        <button class="edittoggle" id="voice-toggle">🔊 VOCE</button>
+        <button class="edittoggle" id="read-btn">▶ LEGGI</button>
+        <button class="edittoggle" id="listen-btn">🎤 ASCOLTO</button>
+        <button class="edittoggle" id="edit-toggle">✎ EDIT</button>
+        <button class="edittoggle sim-disabled" id="sim-toggle">🛩 F/O ATTUA <span id="sim-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4a3a18;margin-left:4px;vertical-align:middle"></span></button>
+        <button class="edittoggle sim-disabled" id="to-toggle">🛫 ARMA T/O <span id="to-dot" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4a3a18;margin-left:4px;vertical-align:middle"></span></button>
+      </div>
+      <div class="rd-ctrl"><span>PAUSA LEGGI</span><button id="rd-minus">−</button><b id="rd-val">2.0s</b><button id="rd-plus">+</button></div>
+      <!-- Banner "solo locale" — appare quando si preme F/O ATTUA o ARMA T/O -->
+      <div class="local-banner" id="local-banner">
+        <b>MODALITÀ ONLINE</b> · F/O ATTUA e ARMA T/O richiedono il server locale <b>pu_server.py</b> in esecuzione sul PC con MSFS.<br>
+        Tutte le altre funzioni (checklist, TTS, ascolto, edit, export) sono operative.
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="cl-head"><h2 id="cl-name"></h2><span class="prog" id="cl-prog"></span></div>
+      <div class="editbar" id="editbar" style="display:none"></div>
+      <div id="cl-body"></div>
+      <div class="done-banner" id="cl-done">CHECKLIST COMPLETED</div>
+      <button class="reset" id="cl-reset">AZZERA SPUNTE FASE</button>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <footer>NOT FOR REAL WORLD NAVIGATION · SIM ONLY</footer>
+<script>
+const TEMPLATE=[
+ {name:"COCKPIT PREP", items:[
+   {c:"EXT POWER",r:"ON"},
+   {c:"BATT 1-2",r:"ON"},
+   {c:"NAV & LOGO LIGHTS",r:"ON"},
+   {c:"WING LIGHT",r:"ON"},
+   {c:"NO PORTABLE DEVICE",r:"ON"},
+   {c:"EMERGENCY LIGHT",r:"ARM"},
+   {c:"OXYGEN CREW SUPPLY",r:"ON"},
+   {c:"GRD CTL",r:"ON"},
+   {c:"CVR TEST",r:"ON"},
+   {c:"ADIRS 1-3-2",r:"NAV"},
+   {c:"FUEL PUMP",r:"ON"},
+   {c:"CLOCK \u00b7 CHR SWITCH",r:"RUN"},
+   {c:"COCKPIT DOOR",r:"LOCK"},
+   {c:"RADAR PANEL",r:"PWS ON \u00b7 GCS ON"},
+   {c:"ATC SWITCH",r:"AUTO"},
+   {c:"BARO REFERENCE",r:"SET"},
+ ]},
+ {name:"APU START", items:[
+   {c:"APU FIRE",r:"TEST"},{c:"APU MASTER SW",r:"ON"},{c:"APU START",r:"ON (PUSH)"},
+   {c:"APU",r:"AVAIL"},{c:"APU BLEED",r:"ON (AS RQRD)"},{c:"APU GEN",r:"ON \u00b7 CHECK"},
+ ]},
+ {name:"MCDU SETUP", items:[
+   {h:"INIT"},
+   {c:"A/C STATUS",r:"CHECKED"},{c:"CO RTE / CITY PAIR (FROM-TO)",r:"ENTERED"},{c:"ALTN",r:"ENTERED"},
+   {c:"FLT NBR",r:"ENTERED"},{c:"COST INDEX",r:"SET"},{c:"CRZ FL / TEMP",r:"SET"},{c:"IRS ALIGN (LAT-LONG)",r:"CHECKED"},
+   {h:"F-PLN"},
+   {c:"DEP / SID",r:"ENTERED"},{c:"ARR / STAR / APPR",r:"ENTERED"},{c:"AIRWAYS / WPTS",r:"ENTERED"},
+   {c:"DISCONTINUITIES",r:"CLEARED"},{c:"RAD NAV",r:"AS RQRD"},{c:"SEC F-PLN",r:"AS RQRD"},
+   {h:"FUEL PRED"},
+   {c:"ZFW / ZFWCG",r:"ENTERED"},{c:"BLOCK FUEL",r:"ENTERED"},
+   {h:"PERF TAKEOFF"},
+   {c:"V1 / VR / V2",r:"SET"},{c:"FLEX TO / TOGA",r:"SET"},{c:"THR RED / ACC",r:"SET"},
+   {c:"FLAPS / THS",r:"SET"},{c:"TRANS ALT",r:"CHECKED"},
+ ]},
+ {name:"BEFORE START", items:[
+   {c:"COCKPIT PREP",r:"COMPLETED (BOTH)"},{c:"SIGNS",r:"ON / AUTO"},{c:"ADIRS",r:"NAV"},
+   {c:"FUEL QUANTITY",r:"___ KG"},{c:"TO DATA",r:"SET"},{c:"BARO REF",r:"___ SET (BOTH)"},
+   {h:"THE LINE"},
+   {c:"WINDOWS / DOORS",r:"CLOSED (BOTH)"},{c:"BEACON",r:"ON"},{c:"THR LEVERS",r:"IDLE"},{c:"PARK BRK",r:"AS RQRD"},
+ ]},
+ {name:"AFTER START", items:[
+   {c:"ANTI ICE",r:"AS RQRD"},{c:"ECAM STATUS",r:"CHECKED"},{c:"PITCH TRIM",r:"___ % SET"},{c:"RUDDER TRIM",r:"ZERO"},
+   {c:"FLAPS",r:"SET"},{c:"AUTOBRAKE",r:"MAX"},{c:"SPOILERS",r:"ARM"},
+ ]},
+ {name:"BEFORE T/O", items:[
+   {c:"FLIGHT CONTROLS",r:"CHECKED (BOTH)"},{c:"FLT INST",r:"CHECKED (BOTH)"},{c:"BRIEFING",r:"CONFIRMED"},
+   {c:"FLAP SETTING",r:"CONF ___ (BOTH)"},{c:"V1 / VR / V2 \u00b7 FLX",r:"___ (BOTH)"},{c:"ATC",r:"SET"},{c:"ECAM MEMO",r:"TO \u00b7 NO BLUE"},
+   {c:"STROBO LIGHTS",r:"ON"},{c:"LANDING LIGHTS",r:"ON"},{c:"TAKEOFF LIGHTS",r:"ON"},
+   {h:"THE LINE"},
+   {c:"TAKEOFF RWY",r:"___ (BOTH)"},{c:"CABIN",r:"READY"},{c:"TCAS",r:"TA or TA/RA"},{c:"ENG MODE SEL",r:"AS RQRD"},{c:"PACKS",r:"AS RQRD"},
+ ]},
+ {name:"AFTER T/O \u00b7 CLIMB", items:[
+   {c:"LANDING GEAR",r:"UP POSITIVE RATE"},{c:"FLAPS",r:"RETRACTED"},{c:"SPOILERS",r:"DISARM"},
+   {c:"BARO REF",r:"STD SET (BOTH)"},{c:"PACKS",r:"ON"},
+   {c:"ANTI ICE (ENG+WING)",r:"ON @ 10.000 FT",n:"STANDING ORDER PIC: callout obbligatorio a 10.000 ft"},
+   {c:"LANDING LIGHTS",r:"OFF"},
+ ]},
+ {name:"APPROACH", items:[
+   {c:"BRIEFING",r:"CONFIRMED"},{c:"ECAM STATUS",r:"CHECKED"},{c:"SEAT BELTS",r:"ON"},
+   {c:"BARO REF",r:"___ SET (BOTH)"},{c:"MINIMUM",r:"___ SET"},{c:"ENG MODE SEL",r:"AS RQRD"},
+   {c:"LANDING LIGHTS",r:"ON AT 10000FEET"},
+ ]},
+ {name:"LANDING", items:[
+   {c:"CABIN",r:"READY"},{h:"THE LINE"},
+   {c:"A/THR",r:"SPEED / OFF"},{c:"AUTO BRK",r:"AS RQRD"},{c:"ENG MODE SEL",r:"AS RQRD"},{c:"LDG MEMO",r:"NO BLUE"},
+   {c:"FLAPS",r:"SET"},{c:"LANDING GEAR",r:"DOWN THREE GREEN"},
+ ]},
+ {name:"AFTER LANDING", items:[
+   {c:"FLAPS",r:"RETRACTED"},{c:"SPOILERS",r:"DISARMED"},{c:"RADAR / PWS",r:"OFF"},{c:"ENG MODE SEL",r:"NORM"},
+   {c:"STROBO LIGHTS",r:"OFF"},{c:"LANDING LIGHTS",r:"OFF"},{c:"APU",r:"AS RQRD"},
+ ]},
+ {name:"PARKING", items:[
+   {c:"PARK BRK / CHOCKS",r:"AS RQRD"},{c:"ENGINES",r:"OFF"},{c:"WING LIGHTS",r:"OFF"},{c:"FUEL PUMPS",r:"OFF"},{c:"SEAT BELTS",r:"OFF"},
+ ]},
+ {name:"SECURING", items:[
+   {c:"ADIRS",r:"OFF"},{c:"OXYGEN",r:"OFF"},{c:"APU BLEED",r:"OFF"},{c:"EMER EXIT LT",r:"OFF"},{c:"SIGNS",r:"OFF"},{c:"APU & BAT",r:"OFF"},
+ ]},
+];
+
+const FIELDS=['d_from','d_to','d_fnbr','d_ci','d_crz','d_zfw','d_fuel','d_ta','d_qnh','d_flap','d_flex','d_rwy','d_v1','d_vr','d_v2','d_misc'];
+const LS_KEY='primoUfficiale_v4';
+
+let model=clone(TEMPLATE);
+let active=0, editing=false;
+
+// ============================================================
+//  MODALITÀ NETLIFY  —  nessuna connessione al sim
+//  F/O ATTUA e ARMA T/O mostrano il banner informativo
+// ============================================================
+const NETLIFY_MODE = true;   // <-- flag: true = versione pubblica
+
+function showLocalBanner(){
+  const b=document.getElementById('local-banner');
+  if(b){ b.style.display='block'; setTimeout(()=>{ b.style.display='none'; }, 6000); }
+}
+
+// actuate: no-op in Netlify mode
+function actuate(it){ /* disabilitato in modalità Netlify */ }
+
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function isHead(it){return 'h' in it;}
+
+// ---------- TAB ----------
+document.querySelectorAll('.tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');document.getElementById('view-'+t.dataset.view).classList.add('active');
+  };
+});
+
+// ---------- TOAST ----------
+const toast=document.getElementById('toast');let toastT;
+function showToast(m){toast.textContent=m;toast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('show'),1600);}
+
+// ---------- EDIT TOGGLE ----------
+const editToggle=document.getElementById('edit-toggle');
+editToggle.onclick=()=>{editing=!editing;editToggle.classList.toggle('on',editing);editToggle.textContent=editing?'✓ FATTO':'✎ EDIT';render();};
+
+// ---------- SIM TOGGLE — disabilitato, mostra banner ----------
+document.getElementById('sim-toggle').onclick=()=>{ showLocalBanner(); };
+
+// ---------- ARMA T/O — disabilitato, mostra banner ----------
+document.getElementById('to-toggle').onclick=()=>{ showLocalBanner(); };
+
+// ---------- CHIPS ----------
+const chipsEl=document.getElementById('chips');
+function phaseComplete(ph){const its=ph.items.filter(i=>!isHead(i));return its.length>0&&its.every(i=>i.done);}
+function renderChips(){
+  chipsEl.innerHTML='';
+  model.forEach((ph,i)=>{
+    const chip=document.createElement('button');
+    chip.className='chip'+(i===active?' active':'')+(phaseComplete(ph)?' complete':'');
+    chip.innerHTML=ph.name+'<span class="dot"></span>';
+    chip.onclick=()=>{active=i;render();};
+    chipsEl.appendChild(chip);
+  });
+}
+
+// ---------- EDIT BAR ----------
+function renderEditbar(){
+  const bar=document.getElementById('editbar');
+  if(!editing){bar.style.display='none';return;}
+  bar.style.display='flex';bar.innerHTML='';
+  const mk=(label,cls,fn)=>{const b=document.createElement('button');b.className='mini'+(cls?' '+cls:'');b.textContent=label;b.onclick=fn;bar.appendChild(b);};
+  mk('◀ FASE',null,()=>movePhase(-1));
+  mk('FASE ▶',null,()=>movePhase(1));
+  mk('RINOMINA','amb',renamePhase);
+  mk('+ VOCE','amb',addItem);
+  mk('+ SEZIONE','amb',addHead);
+  mk('+ FASE','amb',addPhase);
+  mk('✕ ELIMINA FASE','red',delPhase);
+}
+
+// ---------- BODY ----------
+function render(){
+  renderChips();renderEditbar();
+  const ph=model[active];
+  document.getElementById('cl-name').textContent=ph.name;
+  const body=document.getElementById('cl-body');body.innerHTML='';
+  ph.items.forEach((it,idx)=>{
+    if(isHead(it)){
+      const d=document.createElement('div');d.className='divider'+(editing?' edit':'');
+      d.innerHTML='<span>'+it.h+'</span>';
+      if(editing) d.appendChild(rowCtrls(idx));
+      body.appendChild(d);return;
+    }
+    const row=document.createElement('div');
+    row.className='item'+(it.done?' done':'')+(it.n?' warn':'');
+    const txt='<div class="txt"><div class="chal">'+it.c+'</div><div class="resp">'+fillResp(it)+'</div>'+(it.n?'<div class="note">'+it.n+'</div>':'')+'</div>';
+    if(editing){
+      row.innerHTML=txt;row.style.cursor='default';row.appendChild(rowCtrls(idx));
+    }else{
+      row.innerHTML='<div class="box">✓</div>'+txt;
+      row.onclick=()=>{it.done=!it.done;if(voiceOn&&it.done)speak(itText(it));if(voiceOn&&it.done&&phaseComplete(model[active]))speakComplete();render();save();};
+    }
+    body.appendChild(row);
+  });
+  const its=ph.items.filter(i=>!isHead(i));
+  const k=its.filter(i=>i.done).length;
+  document.getElementById('cl-prog').textContent=editing?'EDIT':(k+' / '+its.length);
+  document.getElementById('cl-done').classList.toggle('show', !editing && its.length>0 && k===its.length);
+}
+function rowCtrls(idx){
+  const w=document.createElement('div');w.className='rowctrl';
+  const mk=(t,cls,fn)=>{const b=document.createElement('button');if(cls)b.className=cls;b.textContent=t;b.onclick=(e)=>{e.stopPropagation();fn();};w.appendChild(b);};
+  mk('▲',null,()=>moveItem(idx,-1));mk('▼',null,()=>moveItem(idx,1));
+  mk('✎',null,()=>editItem(idx));mk('✕','red',()=>delItem(idx));
+  return w;
+}
+
+// ---------- EDIT OPS ----------
+function moveItem(idx,dir){const a=model[active].items;const j=idx+dir;if(j<0||j>=a.length)return;[a[idx],a[j]]=[a[j],a[idx]];render();save();}
+function editItem(idx){
+  const it=model[active].items[idx];
+  if(isHead(it)){const v=prompt('Nome sezione:',it.h);if(v!=null){it.h=v.toUpperCase();render();save();}return;}
+  const c=prompt('CHALLENGE (interruttore / azione):',it.c);if(c==null)return;
+  const r=prompt('RESPONSE (settaggio dichiarato):',it.r);if(r==null)return;
+  it.c=c;it.r=r;render();save();
+}
+function delItem(idx){if(confirm('Eliminare questa voce?')){model[active].items.splice(idx,1);render();save();}}
+function addItem(){const c=prompt('CHALLENGE:');if(!c)return;const r=prompt('RESPONSE:')||'';model[active].items.push({c:c,r:r,done:false});render();save();showToast('Voce aggiunta');}
+function addHead(){const h=prompt('Nome sezione:');if(!h)return;model[active].items.push({h:h.toUpperCase()});render();save();showToast('Sezione aggiunta');}
+function movePhase(dir){const j=active+dir;if(j<0||j>=model.length)return;[model[active],model[j]]=[model[j],model[active]];active=j;render();save();showToast('Fase spostata');}
+function renamePhase(){const v=prompt('Nome fase:',model[active].name);if(v){model[active].name=v;render();save();}}
+function delPhase(){if(model.length<=1)return showToast('Serve almeno una fase');if(confirm('Eliminare la fase "'+model[active].name+'"?')){model.splice(active,1);if(active>=model.length)active=model.length-1;render();save();}}
+function addPhase(){const v=prompt('Nome nuova fase:');if(!v)return;model.push({name:v,items:[]});active=model.length-1;render();save();showToast('Fase aggiunta');}
+
+document.getElementById('cl-reset').onclick=()=>{model[active].items.forEach(i=>{if(!isHead(i))i.done=false;});render();save();};
+
+// ---------- SAVE / EXPORT / IMPORT ----------
+function getStateObj(){const data={};FIELDS.forEach(id=>data[id]=document.getElementById(id).value);return{v:2,saved:new Date().toISOString(),data:data,model:model};}
+function applyStateObj(o){
+  if(!o)return false;
+  if(o.data)FIELDS.forEach(id=>{if(id in o.data)document.getElementById(id).value=o.data[id];});
+  if(Array.isArray(o.model)&&o.model.length)model=o.model;
+  if(active>=model.length)active=0;render();return true;
+}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(getStateObj()));}catch(e){}}
+function restore(){try{const r=localStorage.getItem(LS_KEY);if(r)applyStateObj(JSON.parse(r));}catch(e){}}
+
+document.getElementById('btn-export').onclick=()=>{
+  const txt=JSON.stringify(getStateObj(),null,2);
+  const from=document.getElementById('d_from').value||'XXXX', to=document.getElementById('d_to').value||'XXXX';
+  const a=document.createElement('a');a.href='data:application/json;charset=utf-8,'+encodeURIComponent(txt);
+  a.download='PU_'+from+'-'+to+'.json';document.body.appendChild(a);a.click();a.remove();showToast('Assetto esportato');
+};
+const fileIn=document.getElementById('file-in');
+document.getElementById('btn-import').onclick=()=>fileIn.click();
+fileIn.onchange=()=>{const f=fileIn.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{applyStateObj(JSON.parse(rd.result));save();showToast('Assetto caricato');}catch(e){showToast('File non valido');}};
+  rd.readAsText(f);fileIn.value='';};
+document.getElementById('btn-resetall').onclick=()=>{if(confirm('Ripristinare le checklist originali? Le modifiche andranno perse.')){model=clone(TEMPLATE);active=0;render();save();showToast('Ripristinato');}};
+
+FIELDS.forEach(id=>document.getElementById(id).addEventListener('input',save));
+
+// ---------- VOCE (TTS + ascolto) ----------
+const synth=window.speechSynthesis||null;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+let voiceOn=false, reading=false, listening=false, responding=false, rec=null;
+const voiceToggle=document.getElementById('voice-toggle');
+const readBtn=document.getElementById('read-btn');
+const listenBtn=document.getElementById('listen-btn');
+let readDelayMs=2000;
+try{var _rd=localStorage.getItem('primoUfficiale_readDelay');if(_rd)readDelayMs=parseInt(_rd,10)||2000;}catch(e){}
+function renderRd(){var el=document.getElementById('rd-val');if(el)el.textContent=(readDelayMs/1000).toFixed(1)+'s';}
+function setRd(ms){readDelayMs=Math.max(500,Math.min(8000,ms));try{localStorage.setItem('primoUfficiale_readDelay',String(readDelayMs));}catch(e){}renderRd();}
+document.getElementById('rd-minus').onclick=function(){setRd(readDelayMs-500);};
+document.getElementById('rd-plus').onclick=function(){setRd(readDelayMs+500);};
+renderRd();
+function dataVal(id){try{return (document.getElementById(id).value||'').trim();}catch(e){return '';}}
+function fillResp(it){var r=it.r;if(r.indexOf('___')<0)return r;var c=it.c.toUpperCase();var v='';if(c.indexOf('FUEL QUANTITY')>=0||c.indexOf('BLOCK')>=0)v=dataVal('d_fuel');else if(c.indexOf('BARO')>=0||c.indexOf('QNH')>=0)v=dataVal('d_qnh');else if(c.indexOf('V1')>=0&&c.indexOf('VR')>=0){var s=[dataVal('d_v1'),dataVal('d_vr'),dataVal('d_v2')].filter(Boolean).join('/');var fx=dataVal('d_flex');v=s+(fx?(' / FLX '+fx):'');}else if(c.indexOf('FLAP')>=0)v=dataVal('d_flap');else if(c.indexOf('TRANS')>=0)v=dataVal('d_ta');else if(c.indexOf('CRZ')>=0)v=dataVal('d_crz');else if(c.indexOf('COST')>=0)v=dataVal('d_ci');else if(c.indexOf('ZFW')>=0)v=dataVal('d_zfw');return v?r.replace('___',v):r;}
+function itText(it){var c=it.c.split('&').join('and').split('\u00b7').join(' ');var r=fillResp(it).split('\u00b7').join(' ');return c+' ... '+r;}
+function nameTTS(n){return n.split('&').join('and').split('/').join(' ').split('\u00b7').join(' ');}
+function speakComplete(){speak(nameTTS(model[active].name)+' checklist complete');}
+function speak(text,cb){if(!synth){if(cb)cb();return;}try{var u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=0.95;if(cb)u.onend=cb;synth.speak(u);}catch(e){if(cb)cb();}}
+voiceToggle.onclick=function(){voiceOn=!voiceOn;voiceToggle.classList.toggle('on',voiceOn);if(!voiceOn&&synth)synth.cancel();showToast(voiceOn?'Voce ON':'Voce OFF');};
+readBtn.onclick=function(){reading?stopRead():startRead();};
+function startRead(){if(!synth){showToast('Voce non disponibile');return;}reading=true;readBtn.classList.add('on');readBtn.textContent='\u25a0 STOP';var items=model[active].items;var i=0;(function nx(){if(!reading)return;while(i<items.length&&isHead(items[i]))i++;if(i>=items.length){reading=false;readBtn.classList.remove('on');readBtn.textContent='\u25b6 LEGGI';speakComplete();return;}var it=items[i];it.done=true;render();save();speak(itText(it),function(){i++;setTimeout(nx,readDelayMs);});})();}
+function stopRead(){reading=false;if(synth)synth.cancel();readBtn.classList.remove('on');readBtn.textContent='\u25b6 LEGGI';}
+if(!SR){listenBtn.style.opacity='.45';}
+listenBtn.onclick=function(){listening?stopListen():startListen();};
+function startListen(){if(!SR){showToast('Riconoscimento non supportato su questo browser');return;}try{rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=false;rec.onresult=function(e){matchAndRespond(e.results[e.results.length-1][0].transcript);};rec.onerror=function(e){showToast('Microfono: '+e.error);stopListen();};rec.onend=function(){if(listening&&!responding){try{rec.start();}catch(_){}}};rec.start();listening=true;listenBtn.classList.add('on');listenBtn.textContent='\u25a0 ASCOLTO';showToast('In ascolto della tua chiamata...');}catch(e){showToast('Microfono non disponibile');}}
+function stopListen(){listening=false;responding=false;if(rec){try{rec.stop();}catch(_){}}listenBtn.classList.remove('on');listenBtn.textContent='🎤 ASCOLTO';}
+function nrm(s){return s.toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/ +/g,' ').trim();}
+function matchAndRespond(transcript){var tr=nrm(transcript);if(!tr)return;var items=model[active].items;var best=-1,bestScore=0;items.forEach(function(it,idx){if(isHead(it)||it.done)return;var ws=nrm(it.c).split(' ').filter(function(w){return w.length>1;});var sc=ws.filter(function(w){return tr.indexOf(w)>=0;}).length;if(sc>bestScore){bestScore=sc;best=idx;}});if(best>=0&&bestScore>0){var it=items[best];it.done=true;render();save();responding=true;if(rec){try{rec.stop();}catch(_){}}speak(itText(it),function(){responding=false;if(listening){try{rec.start();}catch(_){}}});}}
+
+restore();render();
+</script>
+</body>
+</html>
